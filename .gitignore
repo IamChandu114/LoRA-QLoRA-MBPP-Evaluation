@@ -1,0 +1,17 @@
+runs/
+results/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+artifacts_colab.zip
+.env
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.gguf
+wandb/
+hf_cache/
+.DS_Store

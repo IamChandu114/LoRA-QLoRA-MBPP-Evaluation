@@ -1,0 +1,11 @@
+torch
+transformers>=4.46
+peft>=0.13
+bitsandbytes
+accelerate
+datasets
+scipy
+numpy
+matplotlib
+pytest
+# optional: vllm
