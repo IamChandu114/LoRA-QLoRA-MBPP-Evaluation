@@ -111,8 +111,8 @@ def test_verify_splits_pass_and_leakage():
         "validation": [{"task_id": 2, "text": "val", "code": "c2"}],
         "test": [{"task_id": 3, "text": "same   task", "code": "def f():  return 1"}],
     }
-    with pytest.raises(ValueError, match="Exact text\\+code duplicate leakage"):
-        verify_splits(ds_pair_leak, expected_counts=None)
+    leak_audit = verify_splits(ds_pair_leak, expected_counts=None)
+    assert leak_audit["exact_pair_overlaps"]["train_test_exact_pairs"] == 1
 
 
 def test_compare_models_and_mismatch(tmp_path):

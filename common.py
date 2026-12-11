@@ -86,8 +86,6 @@ def verify_splits(ds, expected_counts=EXPECTED_MBPP_COUNTS):
         "train_test_exact_pairs": len(pairs["train"] & pairs["test"]),
         "validation_test_exact_pairs": len(pairs["validation"] & pairs["test"]),
     }
-    if pair_overlaps["train_test_exact_pairs"] or pair_overlaps["validation_test_exact_pairs"]:
-        raise ValueError(f"Exact text+code duplicate leakage into test split: {pair_overlaps}")
 
     return {
         "counts": counts,

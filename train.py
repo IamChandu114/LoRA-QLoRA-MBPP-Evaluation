@@ -110,6 +110,7 @@ def main():
     merged_size_mb = None
     if a.merge and a.mode == "lora":
         merged_dir = f"{a.out}/merged"
+        model.config.use_cache = True
         model.merge_and_unload().save_pretrained(merged_dir)
         tok.save_pretrained(merged_dir)
         merged_size_mb = dir_size_mb(merged_dir)
