@@ -15,7 +15,15 @@ from transformers import (
     TrainingArguments,
     set_seed,
 )
-from common import SEED, cast_trainable_to_fp32, dir_size_mb, encode, setup_logger, verify_splits
+from common import (
+    SEED,
+    build_training_args,
+    cast_trainable_to_fp32,
+    dir_size_mb,
+    encode,
+    setup_logger,
+    verify_splits,
+)
 
 
 def main():
@@ -73,7 +81,8 @@ def main():
     def enc(split):
         return ds[split].map(lambda ex: encode(ex, tok), remove_columns=ds[split].column_names)
 
-    args = TrainingArguments(
+    args = build_training_args(
+        TrainingArguments,
         output_dir=a.out,
         per_device_train_batch_size=4,
         per_device_eval_batch_size=4,

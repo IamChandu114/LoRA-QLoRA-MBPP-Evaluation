@@ -10,7 +10,9 @@ import torch
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from common import (
+    SEED,
     build_prompt,
+    build_training_args,
     cast_trainable_to_fp32,
     dir_size_mb,
     encode,
@@ -211,3 +213,51 @@ def test_bench_vllm_optional_skip(tmp_path):
     assert out_json.exists()
     data = json.loads(out_json.read_text(encoding="utf-8"))
     assert data["status"] == "skipped"
+
+
+def test_build_training_args_warmup_compatibility(tmp_path):
+    from transformers import TrainingArguments
+
+    # Real Transformers TrainingArguments instantiation preserving 3% warmup schedule
+    args = build_training_args(
+        TrainingArguments,
+        output_dir=str(tmp_path),
+        per_device_train_batch_size=4,
+        per_device_eval_batch_size=4,
+        gradient_accumulation_steps=4,
+        learning_rate=2e-4,
+        num_train_epochs=3,
+        warmup_ratio=0.03,
+        lr_scheduler_type="cosine",
+        fp16=torch.cuda.is_available(),
+        logging_steps=5,
+        eval_strategy="epoch",
+        save_strategy="no",
+        report_to="none",
+        seed=SEED,
+        data_seed=SEED,
+    )
+    assert args.get_warmup_steps(100) == 3
+    assert str(args.eval_strategy).endswith("EPOCH")
+
+    # Simulate Transformers v5.2+ where warmup_ratio is completely removed from TrainingArguments
+    class ArgsV52:
+        def __init__(self, output_dir, warmup_steps=0, eval_strategy="no", fp16=False):
+            self.output_dir = output_dir
+            self.warmup_steps = warmup_steps
+            self.eval_strategy = eval_strategy
+            self.fp16 = fp16
+
+    v52 = build_training_args(ArgsV52, output_dir=str(tmp_path), warmup_ratio=0.03, eval_strategy="epoch", fp16=True, transformers_version="5.2.0")
+    assert v52.warmup_steps == 0.03 and v52.eval_strategy == "epoch" and v52.fp16 is True
+
+    # Simulate Transformers v4.46 where warmup_ratio and evaluation_strategy are used
+    class ArgsV4:
+        def __init__(self, output_dir, warmup_ratio=0.0, evaluation_strategy="no", fp16=False):
+            self.output_dir = output_dir
+            self.warmup_ratio = warmup_ratio
+            self.evaluation_strategy = evaluation_strategy
+            self.fp16 = fp16
+
+    v4 = build_training_args(ArgsV4, output_dir=str(tmp_path), warmup_ratio=0.03, eval_strategy="epoch", fp16=True, transformers_version="4.46.0")
+    assert v4.warmup_ratio == 0.03 and v4.evaluation_strategy == "epoch" and v4.fp16 is True

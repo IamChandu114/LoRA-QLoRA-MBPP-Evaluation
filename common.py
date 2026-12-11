@@ -1,4 +1,5 @@
 """Shared prompt format, tokenisation, code extraction, split verification, logging, and model loading."""
+import inspect
 import logging
 import os
 import re
@@ -41,6 +42,36 @@ def cast_trainable_to_fp32(model):
             param.data = param.data.float()
             cast_count += 1
     return cast_count
+
+
+def build_training_args(
+    args_cls,
+    *,
+    warmup_ratio=0.03,
+    eval_strategy="epoch",
+    transformers_version=None,
+    **kwargs,
+):
+    """Build TrainingArguments compatibly across Transformers v4.46+ and v5.x (where warmup_ratio moved to warmup_steps)."""
+    params = inspect.signature(args_cls.__init__).parameters
+    if transformers_version is None:
+        import transformers
+
+        transformers_version = transformers.__version__
+    major = int(str(transformers_version).split(".")[0])
+
+    cfg = dict(kwargs)
+    if major >= 5 or "warmup_ratio" not in params:
+        cfg["warmup_steps"] = warmup_ratio
+    else:
+        cfg["warmup_ratio"] = warmup_ratio
+
+    if "eval_strategy" in params:
+        cfg["eval_strategy"] = eval_strategy
+    elif "evaluation_strategy" in params:
+        cfg["evaluation_strategy"] = eval_strategy
+
+    return args_cls(**cfg)
 
 
 def _norm_text(s):

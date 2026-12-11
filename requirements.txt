@@ -1,9 +1,9 @@
 torch
-transformers>=4.46
+transformers>=4.46,<6.0
 peft>=0.13
-bitsandbytes
-accelerate
-datasets
+bitsandbytes>=0.45
+accelerate>=0.34
+datasets>=2.20
 scipy
 numpy
 matplotlib

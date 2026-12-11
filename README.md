@@ -2,7 +2,7 @@
 
 An empirical evaluation and inference-efficiency study comparing **zero-shot base**, **fp16 LoRA**, and **4-bit NF4 QLoRA** fine-tuning of `Qwen/Qwen2.5-0.5B` on the **MBPP** Python code-generation benchmark.
 
-> **Status:** All code, data-leakage checks, plotting, Colab T4 notebook, and CPU unit tests (`11 passed`) are validated. **GPU training/benchmark runs have not yet been executed** (local environment is CPU-only); run [colab_run.ipynb](colab_run.ipynb) or `bash run_all.sh` on a Google Colab T4 GPU to generate verified GPU metrics without fabricating results.
+> **Status:** All code, data-leakage checks, plotting, Colab T4 notebook, and CPU unit tests (`12 passed`) are validated. **GPU training/benchmark runs have not yet been executed** (local environment is CPU-only); run [colab_run.ipynb](colab_run.ipynb) or `bash run_all.sh` on a Google Colab T4 GPU to generate verified GPU metrics without fabricating results.
 
 ---
 
