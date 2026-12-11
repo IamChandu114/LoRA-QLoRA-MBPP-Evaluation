@@ -115,6 +115,9 @@ def test_verify_splits_pass_and_leakage():
     }
     leak_audit = verify_splits(ds_pair_leak, expected_counts=None)
     assert leak_audit["exact_pair_overlaps"]["train_test_exact_pairs"] == 1
+    assert leak_audit["overlap_details"]["train_test_exact_pair_task_ids"] == [
+        {"train_task_ids": [1], "test_task_ids": [3]}
+    ]
 
 
 def test_compare_models_and_mismatch(tmp_path):

@@ -96,13 +96,24 @@ def verify_splits(ds, expected_counts=EXPECTED_MBPP_COUNTS):
     ids = {}
     texts = {}
     pairs = {}
+    text_to_ids = {}
+    pair_to_ids = {}
     for split_name in required:
         split_ids = [ex["task_id"] for ex in ds[split_name]]
         if len(split_ids) != len(set(split_ids)):
             raise ValueError(f"Duplicate task_id found inside split '{split_name}'")
         ids[split_name] = set(split_ids)
-        texts[split_name] = {_norm_text(ex["text"]) for ex in ds[split_name]}
-        pairs[split_name] = {(_norm_text(ex["text"]), _norm_text(ex["code"])) for ex in ds[split_name]}
+        texts[split_name] = set()
+        pairs[split_name] = set()
+        text_to_ids[split_name] = {}
+        pair_to_ids[split_name] = {}
+        for ex in ds[split_name]:
+            nt = _norm_text(ex["text"])
+            npair = (nt, _norm_text(ex["code"]))
+            texts[split_name].add(nt)
+            pairs[split_name].add(npair)
+            text_to_ids[split_name].setdefault(nt, []).append(ex["task_id"])
+            pair_to_ids[split_name].setdefault(npair, []).append(ex["task_id"])
 
     id_overlaps = {
         "train_validation": sorted(ids["train"] & ids["validation"]),
@@ -113,8 +124,10 @@ def verify_splits(ds, expected_counts=EXPECTED_MBPP_COUNTS):
         if overlap:
             raise ValueError(f"Task ID leakage detected in {pair_name}: {overlap[:5]}")
 
+    text_overlap_keys = sorted(texts["train"] & texts["test"])
+    exact_overlap_keys = sorted(pairs["train"] & pairs["test"])
     pair_overlaps = {
-        "train_test_exact_pairs": len(pairs["train"] & pairs["test"]),
+        "train_test_exact_pairs": len(exact_overlap_keys),
         "validation_test_exact_pairs": len(pairs["validation"] & pairs["test"]),
     }
 
@@ -122,10 +135,20 @@ def verify_splits(ds, expected_counts=EXPECTED_MBPP_COUNTS):
         "counts": counts,
         "id_overlaps": {k: len(v) for k, v in id_overlaps.items()},
         "text_overlaps": {
-            "train_test": len(texts["train"] & texts["test"]),
+            "train_test": len(text_overlap_keys),
             "validation_test": len(texts["validation"] & texts["test"]),
         },
         "exact_pair_overlaps": pair_overlaps,
+        "overlap_details": {
+            "train_test_text_task_ids": [
+                {"train_task_ids": text_to_ids["train"][k], "test_task_ids": text_to_ids["test"][k]}
+                for k in text_overlap_keys
+            ],
+            "train_test_exact_pair_task_ids": [
+                {"train_task_ids": pair_to_ids["train"][k], "test_task_ids": pair_to_ids["test"][k]}
+                for k in exact_overlap_keys
+            ],
+        },
     }
 
 
